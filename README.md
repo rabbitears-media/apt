@@ -39,8 +39,8 @@ The server then runs as the `rabbit-ears` service at `http://<host>:8477`.
   service puts on its `PATH`. The server needs ffmpeg 8 or later, whose
   `scale` filter does its HDR-to-SDR conversion: `rabbit-ears` depends on the
   distribution's `ffmpeg (>= 8)` where there is one (Ubuntu 26.04 and later),
-  and on this package elsewhere (Debian 12 and 13, Ubuntu 22.04 and 24.04). It is GPL-3.0-or-later; its copyright
-  file says where its source is.
+  and on this package elsewhere (Debian 12 and 13, Ubuntu 22.04 and 24.04).
+  It is GPL-3.0-or-later; its copyright file says where its source is.
 
 A package's Debian revision is the count of commits that touched its folder
 under `packages/`, so any packaging change ships as a new version. Before it
