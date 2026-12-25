@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabbit Ears apt repository</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Rabbit Ears apt repository</h1>
+<p>The <a href="https://github.com/rabbitears-media/server">Rabbit Ears</a>
+media server for Debian 12 and 13 and Ubuntu 22.04 and later, on amd64 and
+arm64. Install it with:</p>
+<pre>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://rabbitears-media.github.io/apt/rabbit-ears.asc | sudo tee /etc/apt/keyrings/rabbit-ears.asc &gt;/dev/null
+curl -fsSL https://rabbitears-media.github.io/apt/rabbit-ears.sources | sudo tee /etc/apt/sources.list.d/rabbit-ears.sources &gt;/dev/null
+sudo apt update
+sudo apt install rabbit-ears</pre>
+<p>Then open <code>http://&lt;this machine&gt;:8477</code>. Settings are in
+<code>/etc/rabbit-ears/rabbit-ears.env</code>. The signing key's fingerprint is
+<code>B4F7 1CC5 66B2 6F68 E1F7 9CD3 F0DD 401D E264 497A</code>.</p>
+<p>Packaging: <a href="https://github.com/rabbitears-media/apt">rabbitears-media/apt</a>.</p>
+</body>
+</html>

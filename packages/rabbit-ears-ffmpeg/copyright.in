@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: jellyfin-ffmpeg
+Upstream-Contact: https://github.com/jellyfin/jellyfin-ffmpeg
+Source: https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v@VERSION@
+Comment:
+ These binaries are the jellyfin-ffmpeg @VERSION@ portable GPL build, copied
+ unchanged from
+ https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v@VERSION@/
+ Their Corresponding Source is the jellyfin-ffmpeg source at tag v@VERSION@,
+ whose builder/ directory holds the scripts that build them and fetch each
+ library they link, at
+ https://github.com/jellyfin/jellyfin-ffmpeg/tree/v@VERSION@
+ The Rabbit Ears packaging is at https://github.com/rabbitears-media/apt
+
+Files: *
+Copyright: the FFmpeg developers, the Jellyfin contributors, and the authors
+ of the libraries linked into the build
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option) any
+ later version.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.

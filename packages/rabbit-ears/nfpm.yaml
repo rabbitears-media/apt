@@ -1,0 +1,52 @@
+# scripts/build-debs.sh fills in every ${...} and runs nfpm on it from
+# the unpacked server release archive.
+name: rabbit-ears
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: none
+release: ${RELEASE}
+mtime: ${MTIME}
+section: video
+priority: optional
+maintainer: Rabbit Ears Packages <dev@legitimate.enterprises>
+vendor: Rabbit Ears
+homepage: https://github.com/rabbitears-media/server
+license: MIT
+description: |-
+  Self-hosted media server for movies, TV, music and YouTube videos
+  Rabbit Ears serves its libraries to the web client it carries and to its
+  native clients. It runs as the rabbit-ears service, keeps its data in
+  /var/lib/rabbit-ears and reads /etc/rabbit-ears/rabbit-ears.env.
+depends:
+  - ffmpeg (>= 7:7.0) | rabbit-ears-ffmpeg
+  - procps
+  - adduser
+recommends:
+  - avahi-daemon
+  - avahi-utils
+contents:
+  - src: ${SRC}/rabbit-ears
+    dst: /usr/bin/rabbit-ears
+    file_info:
+      mode: 0755
+  - src: ${SRC}/LICENSE
+    dst: /usr/share/doc/rabbit-ears/copyright
+    file_info:
+      mode: 0644
+  - src: ${PKG}/rabbit-ears.service
+    dst: /usr/lib/systemd/system/rabbit-ears.service
+    file_info:
+      mode: 0644
+  - src: ${PKG}/rabbit-ears.env
+    dst: /etc/rabbit-ears/rabbit-ears.env
+    type: config|noreplace
+    file_info:
+      mode: 0640
+      group: root
+scripts:
+  postinstall: ${PKG}/postinst
+  preremove: ${PKG}/prerm
+  postremove: ${PKG}/postrm
+deb:
+  compression: zstd

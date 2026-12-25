@@ -1,0 +1,122 @@
+name: release
+
+# Publishes the apt repository to GitHub Pages whenever what it would hold
+# changes: a new server release, or a new commit here. Each run builds the
+# whole repository from the newest server releases; the published `state`
+# file names what the live one was built from, so a run with nothing new
+# stops after `detect`. Packages are byte-for-byte reproducible, so a rebuild
+# never changes a published file under a client that has the old index.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even when nothing changed
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  URL: https://rabbitears-media.github.io/apt
+  COUNT: 3
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.state.outputs.publish }}
+      versions: ${{ steps.state.outputs.versions }}
+      state: ${{ steps.state.outputs.state }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+          HAS_KEY: ${{ secrets.SIGNING_KEY != '' }}
+        run: |
+          versions="$(scripts/versions.sh "$COUNT" | tr '\n' ' ' | sed 's/ $//')"
+          [ -n "$versions" ] || { echo "no server release found" >&2; exit 1; }
+          state="$versions $(git rev-parse 'HEAD^{tree}')"
+          live="$(curl -fsSL --max-time 30 "$URL/state" || true)"
+          echo "wanted: $state"
+          echo "live:   $live"
+          publish=false
+          if [ "$HAS_KEY" != true ]; then
+            echo "::warning::the SIGNING_KEY secret is not set; nothing is published"
+          elif [ "$state" != "$live" ] || [ "$FORCE" = true ]; then
+            publish=true
+          fi
+          {
+            echo "versions=$versions"
+            echo "state=$state"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The Debian revision counts commits, so the history must be whole.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: make deps
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: make build VERSIONS="${{ needs.detect.outputs.versions }}"
+      - env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_FINGERPRINT: B4F71CC566B26F68E1F79CD3F0DD401DE264497A
+          STATE: ${{ needs.detect.outputs.state }}
+        run: make site
+      # One release that takes the distribution's ffmpeg, one that takes
+      # rabbit-ears-ffmpeg; ci tests every release.
+      - run: make test-install IMAGES="debian:12 debian:13"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  live:
+    needs: [detect, deploy]
+    name: live (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for the published state
+        env:
+          STATE: ${{ needs.detect.outputs.state }}
+        run: |
+          for _ in $(seq 60); do
+            [ "$(curl -fsSL --max-time 30 "$URL/state?$RANDOM" || true)" = "$STATE" ] && exit 0
+            sleep 10
+          done
+          echo "the published state never became $STATE" >&2
+          exit 1
+      - run: make test-live

@@ -1,0 +1,57 @@
+name: ci
+
+# Builds the newest two server releases, signs them with a throwaway key, and
+# installs, upgrades, removes and purges them in each supported release on
+# both architectures.
+#
+# `branches` is spelled out: a bare `push:` also matches tags.
+on:
+  push:
+    branches: ['**']
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: make lint
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The Debian revision counts commits, so the history must be whole.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: make deps
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: make build COUNT=2
+      - run: make test-key
+      - run: SIGNING_KEY="$(cat build/test-key.asc)" make site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: build/site
+          include-hidden-files: true
+          retention-days: 3
+
+  install:
+    needs: [lint, build]
+    name: install (${{ matrix.image }}, ${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'ubuntu:rolling']
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: site
+          path: build/site
+      - run: make test-install IMAGES=${{ matrix.image }}

@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://rabbitears-media.github.io/apt
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/rabbit-ears.asc

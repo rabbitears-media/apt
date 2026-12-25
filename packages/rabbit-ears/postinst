@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    if ! getent passwd rabbit-ears >/dev/null; then
+        adduser --system --group --home /var/lib/rabbit-ears --no-create-home \
+            --gecos "Rabbit Ears media server" rabbit-ears >/dev/null
+    fi
+    install -d -m 0750 -o rabbit-ears -g rabbit-ears /var/lib/rabbit-ears
+fi
+
+# What dh_installsystemd writes: enable on first install, keep an admin's
+# disable across upgrades, start on install and restart on upgrade.
+if [ "$1" = configure ] || [ "$1" = abort-upgrade ] || [ "$1" = abort-deconfigure ] || [ "$1" = abort-remove ]; then
+    deb-systemd-helper unmask rabbit-ears.service >/dev/null || true
+    if deb-systemd-helper --quiet was-enabled rabbit-ears.service; then
+        deb-systemd-helper enable rabbit-ears.service >/dev/null || true
+    else
+        deb-systemd-helper update-state rabbit-ears.service >/dev/null || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload >/dev/null || true
+        if [ -n "$2" ]; then
+            deb-systemd-invoke restart rabbit-ears.service >/dev/null || true
+        else
+            deb-systemd-invoke start rabbit-ears.service >/dev/null || true
+        fi
+    fi
+fi

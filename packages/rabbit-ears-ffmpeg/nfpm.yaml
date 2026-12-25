@@ -1,0 +1,35 @@
+# scripts/build-debs.sh fills in every ${...} and runs nfpm on it from
+# the unpacked jellyfin-ffmpeg portable archive.
+name: rabbit-ears-ffmpeg
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: none
+release: ${RELEASE}
+mtime: ${MTIME}
+section: video
+priority: optional
+maintainer: Rabbit Ears Packages <dev@legitimate.enterprises>
+vendor: Rabbit Ears
+homepage: https://github.com/jellyfin/jellyfin-ffmpeg
+license: GPL-3.0-or-later
+description: |-
+  Static FFmpeg 7 or later for the Rabbit Ears server
+  The jellyfin-ffmpeg portable build, with libx264 and libx265, installed
+  in /usr/lib/rabbit-ears-ffmpeg, which only rabbit-ears.service puts on its
+  PATH. rabbit-ears takes it where the distribution's ffmpeg is older than 7.
+contents:
+  - src: ${SRC}/ffmpeg
+    dst: /usr/lib/rabbit-ears-ffmpeg/ffmpeg
+    file_info:
+      mode: 0755
+  - src: ${SRC}/ffprobe
+    dst: /usr/lib/rabbit-ears-ffmpeg/ffprobe
+    file_info:
+      mode: 0755
+  - src: ${COPYRIGHT}
+    dst: /usr/share/doc/rabbit-ears-ffmpeg/copyright
+    file_info:
+      mode: 0644
+deb:
+  compression: zstd
