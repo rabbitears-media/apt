@@ -20,8 +20,9 @@ help: ## Print this target list
 		| sort -t: -k1,1 \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-deps: ## Install nfpm into build/tools
+deps: ## Install nfpm into build/tools, and apt-utils if missing
 	scripts/install-nfpm.sh $(NFPM_VERSION) $(TOOLS)
+	command -v apt-ftparchive >/dev/null || sudo apt-get install -y -qq --no-install-recommends apt-utils
 
 build: ## Build the packages of VERSIONS (default: the newest COUNT) into build/debs
 	NFPM=$(NFPM) scripts/build-debs.sh $(VERSIONS)
