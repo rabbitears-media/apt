@@ -14,10 +14,10 @@ vendor: Rabbit Ears
 homepage: https://github.com/jellyfin/jellyfin-ffmpeg
 license: GPL-3.0-or-later
 description: |-
-  Static FFmpeg 7 or later for the Rabbit Ears server
+  Static FFmpeg 8 or later for the Rabbit Ears server
   The jellyfin-ffmpeg portable build, with libx264 and libx265, installed
   in /usr/lib/rabbit-ears-ffmpeg, which only rabbit-ears.service puts on its
-  PATH. rabbit-ears takes it where the distribution's ffmpeg is older than 7.
+  PATH. rabbit-ears takes it where the distribution's ffmpeg is older than 8.
 contents:
   - src: ${SRC}/ffmpeg
     dst: /usr/lib/rabbit-ears-ffmpeg/ffmpeg

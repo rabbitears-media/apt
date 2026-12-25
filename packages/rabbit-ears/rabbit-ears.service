@@ -9,7 +9,7 @@ Type=simple
 User=rabbit-ears
 Group=rabbit-ears
 # rabbit-ears-ffmpeg's directory comes first: on a release whose ffmpeg is
-# older than 7, that package is the one installed, beside any distribution one.
+# older than 8, that package is the one installed, beside any distribution one.
 Environment=PATH=/usr/lib/rabbit-ears-ffmpeg:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=RABBIT_EARS_DB=/var/lib/rabbit-ears/rabbit-ears.db
 EnvironmentFile=-/etc/rabbit-ears/rabbit-ears.env
