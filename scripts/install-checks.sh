@@ -68,7 +68,12 @@ unit_path="$(sed -n 's/^Environment=PATH=//p' /usr/lib/systemd/system/rabbit-ear
 ffmpeg="$(PATH="$unit_path" command -v ffmpeg)"
 major="$("$ffmpeg" -hide_banner -version | sed -n '1s/^ffmpeg version [^0-9]*\([0-9]*\).*/\1/p')"
 echo "$ffmpeg is major version $major; rabbit-ears-ffmpeg is $(dpkg-query -W -f '${Status}' rabbit-ears-ffmpeg 2>/dev/null || echo absent)"
-[ "${major:-0}" -ge 7 ] || fail "$ffmpeg is older than 7"
+[ "${major:-0}" -ge 8 ] || fail "$ffmpeg is older than 8"
+# The scale options the server's HDR-to-SDR conversion passes, which ffmpeg 7
+# lacks.
+"$ffmpeg" -hide_banner -loglevel error -f lavfi -i testsrc=size=64x64:duration=0.1 \
+    -vf scale=64:64:out_transfer=bt709:out_primaries=bt709:out_color_matrix=bt709:intent=perceptual \
+    -c:v libx264 -f null - || fail "$ffmpeg cannot tone-map as the server asks"
 encoders="$("$ffmpeg" -hide_banner -encoders)"
 grep -q libx264 <<<"$encoders" || fail "$ffmpeg has no libx264"
 grep -q libx265 <<<"$encoders" || fail "$ffmpeg has no libx265"
@@ -101,6 +106,10 @@ echo
 kill "$server"
 wait "$server" || true
 [ -f /var/lib/rabbit-ears/rabbit-ears.db ] || fail "the server made no database"
+# The README's recovery command reaches the service's database.
+reset="$(setpriv --reuid=rabbit-ears --regid=rabbit-ears --init-groups \
+    env RABBIT_EARS_DB=/var/lib/rabbit-ears/rabbit-ears.db rabbit-ears reset-password nobody@example.com 2>&1 || true)"
+grep -q 'no account has the email nobody@example.com' <<<"$reset" || fail "reset-password: $reset"
 cd /
 
 step "remove"

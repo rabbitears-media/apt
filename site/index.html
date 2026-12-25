@@ -14,7 +14,8 @@ pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
 <p>The <a href="https://github.com/rabbitears-media/server">Rabbit Ears</a>
 media server for Debian 12 and 13 and Ubuntu 22.04 and later, on amd64 and
 arm64. Install it with:</p>
-<pre>sudo install -d -m 0755 /etc/apt/keyrings
+<pre>sudo apt install -y curl ca-certificates
+sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://rabbitears-media.github.io/apt/rabbit-ears.asc | sudo tee /etc/apt/keyrings/rabbit-ears.asc &gt;/dev/null
 curl -fsSL https://rabbitears-media.github.io/apt/rabbit-ears.sources | sudo tee /etc/apt/sources.list.d/rabbit-ears.sources &gt;/dev/null
 sudo apt update

@@ -4,8 +4,9 @@ name: release
 # changes: a new server release, or a new commit here. Each run builds the
 # whole repository from the newest server releases; the published `state`
 # file names what the live one was built from, so a run with nothing new
-# stops after `detect`. Packages are byte-for-byte reproducible, so a rebuild
-# never changes a published file under a client that has the old index.
+# stops after `detect`. Packages are byte-for-byte reproducible, and
+# `check-published` refuses a rebuild that would change a published file under
+# a client that has the old index.
 on:
   schedule:
     - cron: '17 * * * *'
@@ -15,6 +16,9 @@ on:
         description: Publish even when nothing changed
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: release
@@ -28,12 +32,22 @@ jobs:
   detect:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     outputs:
       publish: ${{ steps.state.outputs.publish }}
       versions: ${{ steps.state.outputs.versions }}
       state: ${{ steps.state.outputs.state }}
     steps:
+      # GitHub disables a schedule after 60 days without commits; enabling
+      # the workflow again on each run keeps it alive.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/release.yaml/enable"
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - id: state
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,6 +82,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - run: make deps
       - env:
           GH_TOKEN: ${{ github.token }}
@@ -77,6 +92,7 @@ jobs:
           SIGNING_FINGERPRINT: B4F71CC566B26F68E1F79CD3F0DD401DE264497A
           STATE: ${{ needs.detect.outputs.state }}
         run: make site
+      - run: make check-published
       # One release that takes the distribution's ffmpeg, one that takes
       # rabbit-ears-ffmpeg; ci tests every release.
       - run: make test-install IMAGES="debian:12 debian:13"
@@ -109,6 +125,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Wait for the published state
         env:
           STATE: ${{ needs.detect.outputs.state }}

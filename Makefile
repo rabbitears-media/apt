@@ -13,7 +13,7 @@ VERSIONS ?= $(shell scripts/versions.sh $(COUNT))
 IMAGES ?= debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 ubuntu:26.04 ubuntu:rolling
 
 .DEFAULT_GOAL := help
-.PHONY: help deps build site test-key lint test test-install test-live clean
+.PHONY: help deps build site check-published test-key lint test test-install test-live clean
 
 help: ## Print this target list
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) \
@@ -29,6 +29,9 @@ build: ## Build the packages of VERSIONS (default: the newest COUNT) into build/
 
 site: ## Lay out and sign the repository in build/site; needs SIGNING_KEY
 	scripts/build-repo.sh
+
+check-published: ## Fail if build/site changes the bytes of a file the live repository serves
+	scripts/check-published.sh https://rabbitears-media.github.io/apt
 
 test-key: ## Make build/test-key.asc, a throwaway signing key for tests
 	scripts/test-key.sh build/test-key.asc
