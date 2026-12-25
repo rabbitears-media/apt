@@ -79,6 +79,11 @@ apt-get install -y -qq --no-install-recommends systemd >/dev/null
 # Only rabbit-ears.service's own lines count; a container lacks units it names.
 systemd-analyze verify /usr/lib/systemd/system/rabbit-ears.service 2>&1 | tee /tmp/verify.log || true
 ! grep 'rabbit-ears.service:' /tmp/verify.log || fail "systemd-analyze verify found problems"
+# The check can fail: an unknown key in a copy of the unit is reported.
+mkdir -p /tmp/broken
+sed 's/^Restart=on-failure$/&\nNoSuchKey=1/' /usr/lib/systemd/system/rabbit-ears.service > /tmp/broken/rabbit-ears.service
+grep -q 'rabbit-ears.service:.*NoSuchKey' <<<"$(systemd-analyze verify /tmp/broken/rabbit-ears.service 2>&1)" ||
+    fail "systemd-analyze verify does not report an unknown key"
 
 step "serve"
 # As the unit runs it, less the sandbox a container cannot apply.
