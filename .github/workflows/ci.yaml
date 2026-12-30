@@ -41,7 +41,6 @@ jobs:
         with:
           name: site
           path: build/site
-          include-hidden-files: true
           retention-days: 3
 
   install:
