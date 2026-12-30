@@ -93,9 +93,9 @@ jobs:
           STATE: ${{ needs.detect.outputs.state }}
         run: make site
       - run: make check-published
-      # One release that takes the distribution's ffmpeg, one that takes
-      # rabbit-ears-ffmpeg; ci tests every release.
-      - run: make test-install IMAGES="debian:12 debian:13"
+      # One release that takes rabbit-ears-ffmpeg, one whose ffmpeg is 8 or
+      # later; ci tests every release.
+      - run: make test-install IMAGES="debian:12 ubuntu:26.04"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/site
