@@ -92,10 +92,12 @@ grep -q 'rabbit-ears.service:.*NoSuchKey' <<<"$(systemd-analyze verify /tmp/brok
     fail "systemd-analyze verify does not report an unknown key"
 
 step "serve"
-# As the unit runs it, less the sandbox a container cannot apply.
+# As the unit runs it, with its Environment= lines, less the sandbox a
+# container cannot apply.
+mapfile -t unit_env < <(sed -n 's/^Environment=//p' /usr/lib/systemd/system/rabbit-ears.service)
 cd /var/lib/rabbit-ears
 setpriv --reuid=rabbit-ears --regid=rabbit-ears --init-groups \
-    env -i PATH="$unit_path" RABBIT_EARS_DB=/var/lib/rabbit-ears/rabbit-ears.db /usr/bin/rabbit-ears >/tmp/server.log 2>&1 &
+    env -i "${unit_env[@]}" /usr/bin/rabbit-ears >/tmp/server.log 2>&1 &
 server=$!
 for _ in $(seq 60); do
     curl -fsS http://127.0.0.1:8477/api/v2/health >/dev/null 2>&1 && break

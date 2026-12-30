@@ -12,6 +12,7 @@ Group=rabbit-ears
 # older than 8, that package is the one installed, beside any distribution one.
 Environment=PATH=/usr/lib/rabbit-ears-ffmpeg:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=RABBIT_EARS_DB=/var/lib/rabbit-ears/rabbit-ears.db
+Environment=RABBIT_EARS_DATA=/var/lib/rabbit-ears
 EnvironmentFile=-/etc/rabbit-ears/rabbit-ears.env
 ExecStart=/usr/bin/rabbit-ears
 WorkingDirectory=/var/lib/rabbit-ears
