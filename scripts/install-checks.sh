@@ -37,7 +37,7 @@ if [ "$UPGRADE" = 1 ]; then
     oldest="$(echo "$versions" | head -1)"
     [ "$oldest" != "$newest" ] || fail "the repository holds one rabbit-ears version; nothing to upgrade from"
     step "install rabbit-ears $oldest"
-    apt-get install -y -qq "rabbit-ears=$oldest"
+    apt-get install -y -qq "rabbit-ears=$oldest" 2>&1 | tee /tmp/install.log
     [ "$(dpkg-query -W -f '${Version}' rabbit-ears)" = "$oldest" ] || fail "rabbit-ears $oldest is not installed"
     echo 'RABBIT_EARS_PORT=8488' >> /etc/rabbit-ears/rabbit-ears.env
     step "upgrade to rabbit-ears $newest"
@@ -46,8 +46,9 @@ if [ "$UPGRADE" = 1 ]; then
     sed -i '/^RABBIT_EARS_PORT=8488$/d' /etc/rabbit-ears/rabbit-ears.env
 else
     step "install rabbit-ears"
-    apt-get install -y -qq rabbit-ears
+    apt-get install -y -qq rabbit-ears 2>&1 | tee /tmp/install.log
 fi
+! grep '^adduser:' /tmp/install.log || fail "adduser complained on the first install"
 [ "$(dpkg-query -W -f '${Version}' rabbit-ears)" = "$newest" ] || fail "rabbit-ears $newest is not installed"
 
 step "files"

@@ -3,7 +3,7 @@ set -e
 
 if [ "$1" = configure ]; then
     if ! getent passwd rabbit-ears >/dev/null; then
-        adduser --system --group --home /var/lib/rabbit-ears --no-create-home \
+        adduser --system --group --home /var/lib/rabbit-ears \
             --gecos "Rabbit Ears media server" rabbit-ears >/dev/null
     fi
     install -d -m 0750 -o rabbit-ears -g rabbit-ears /var/lib/rabbit-ears
