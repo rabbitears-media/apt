@@ -12,8 +12,7 @@ if [ -x "$dir/nfpm" ] && [ "$("$dir/nfpm" --version 2>&1 | awk '/^GitVersion:/ {
 fi
 case "$(uname -s)_$(uname -m)" in
     Linux_x86_64) asset=Linux_x86_64 ;;
-    Linux_aarch64 | Linux_arm64) asset=Linux_arm64 ;;
-    Darwin_arm64) asset=Darwin_arm64 ;;
+    Linux_aarch64) asset=Linux_arm64 ;;
     *) echo "error: no nfpm build for $(uname -sm)" >&2; exit 1 ;;
 esac
 file="nfpm_${version}_$asset.tar.gz"
